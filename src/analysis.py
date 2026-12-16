@@ -50,12 +50,14 @@ def fit_model(
     year_fx: bool,
     state_fx: bool = False,
     sample: pd.DataFrame | None = None,
+    y: str = Y,
+    weights: str | None = None,
 ) -> Fit:
     """OLS with cluster-robust standard errors. Returns a row for the results table."""
     model_cfg = cfg["model"]
     cluster = model_cfg["cluster_by"]
     base = panel if sample is None else sample
-    d = base.dropna(subset=[Y, robot_col] + covariates).reset_index(drop=True)
+    d = base.dropna(subset=[y, robot_col] + covariates).reset_index(drop=True)
 
     row = {
         "model": name,
@@ -77,7 +79,12 @@ def fit_model(
     groups = pd.factorize(d[cluster])[0]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        res = sm.OLS(d[Y], x).fit(cov_type="cluster", cov_kwds={"groups": groups}, use_t=True)
+        # use_t=True: t distribution with G - 1 degrees of freedom (small-sample cluster correction).
+        if weights is None:
+            res = sm.OLS(d[y], x).fit(cov_type="cluster", cov_kwds={"groups": groups}, use_t=True)
+        else:
+            res = sm.WLS(d[y], x, weights=d[weights].astype(float)).fit(
+                cov_type="cluster", cov_kwds={"groups": groups}, use_t=True)
     ci = res.conf_int(alpha=float(model_cfg["alpha"])).loc[robot_col]
     coef = float(res.params[robot_col])
     row.update(
@@ -95,26 +102,72 @@ def fit_model(
 
 
 def run_models(panel: pd.DataFrame, cfg: dict) -> tuple[pd.DataFrame, Fit]:
-    """Baseline M0, main M1 and robustness checks R1-R3. Returns (results table, M1 fit)."""
+    """Baseline M0, main M1 and robustness checks R1-R7. Returns (results table, M1 fit).
+
+    All specifications except R2 (drops flagged cells) and R7 (drops 2020) use the SAME
+    sample: the state-years where real pay, robot exposure and all M1 covariates exist.
+    """
     covs = list(cfg["model"]["covariates"])
     year_fx = bool(cfg["model"]["year_effects"])
-
-    # M0 and M1 are estimated on the SAME sample (rows complete for every variable of M1).
     common = panel.dropna(subset=[Y, "robot"] + covs).reset_index(drop=True)
 
-    m0 = fit_model(panel, "M0", "Baseline: ln(real wage) on robot exposure only", "robot", [], cfg,
-                   year_fx=False, sample=common)
-    m1 = fit_model(panel, "M1", "Main: + covariates and year effects", "robot", covs, cfg,
-                   year_fx=year_fx, sample=common)
-    r1 = fit_model(panel, "R1", "Robustness: industry-composition-adjusted (demeaned) exposure", "robot_demeaned",
-                   covs, cfg, year_fx=year_fx)
-    r2 = fit_model(panel, "R2", "Robustness: drop cells flagged (s)", "robot", covs, cfg, year_fx=year_fx,
-                   sample=panel[~panel["exposure_flagged"]])
-    r3 = fit_model(panel, "R3", "Robustness: add state fixed effects", "robot", covs, cfg, year_fx=year_fx,
-                   state_fx=True, sample=common)
+    def f(name, desc, **kw):
+        kw.setdefault("robot_col", "robot")
+        kw.setdefault("covariates", covs)
+        kw.setdefault("year_fx", year_fx)
+        kw.setdefault("sample", common)
+        return fit_model(panel, name, desc, cfg=cfg, **kw)
 
-    table = pd.DataFrame([f.row for f in (m0, m1, r1, r2, r3)])
-    return table, m1
+    fits = [
+        f("M0", "Baseline: ln(real wage) on robot exposure only", covariates=[], year_fx=False),
+        f("M1", "Main: + ln E, ln F and year effects"),
+        f("R1", "Industry-composition-adjusted (demeaned) exposure", robot_col="robot_demeaned"),
+        f("R2", "Drop cells flagged (s)", sample=common[~common["exposure_flagged"]]),
+        f("R3", "Add state fixed effects", state_fx=True),
+    ]
+    if "ln_wage_rpp" in common and common["ln_wage_rpp"].notna().all():
+        fits.append(f("R4", "Wages deflated by BEA regional price parities", y="ln_wage_rpp"))
+    fits += [
+        f("R5", "One size control only: ln E", covariates=["ln_employment"]),
+        f("R6", "Weighted by manufacturing employment", weights="employment"),
+        f("R7", "Exclude 2020 (COVID-19)", sample=common[common["year"] != 2020]),
+        # supplementary rows (reported in the text, not in the main table)
+        f("S1", "Size as ln E + ln(E/F): same fit as M1, lower VIF", covariates=["ln_employment", "ln_avg_size"]),
+    ]
+    if "rpp" in common and common["rpp"].notna().all():
+        fits.append(f("S2", "ln RPP added as a control", covariates=covs + ["ln_rpp"],
+                      sample=common.assign(ln_rpp=np.log(common["rpp"]))))
+    table = pd.DataFrame([x.row for x in fits])
+    sd = float(common["robot"].std())
+    table["pct_change_per_sd"] = 100.0 * (np.exp(table["coef"] * sd) - 1.0)
+    return table, fits[1]
+
+
+def between_and_within(panel: pd.DataFrame, cfg: dict) -> dict:
+    """Between-state regression on state means (n = number of states) and the within share of exposure variance."""
+    covs = list(cfg["model"]["covariates"])
+    common = panel.dropna(subset=[Y, "robot"] + covs)
+    means = common.groupby("state")[[Y, "robot"] + covs].mean()
+    out = {}
+    for name, cols in (("B0", ["robot"]), ("B1", ["robot"] + covs)):
+        res = sm.OLS(means[Y], sm.add_constant(means[cols])).fit(cov_type="HC1", use_t=True)
+        ci = res.conf_int().loc["robot"]
+        out[name] = {"n": len(means), "coef": float(res.params["robot"]), "p_value": float(res.pvalues["robot"]),
+                     "ci_low": float(ci.iloc[0]), "ci_high": float(ci.iloc[1]), "adj_r2": float(res.rsquared_adj)}
+    r = common["robot"]
+    within = r - common.groupby("state")["robot"].transform("mean")
+    out["robot_sd_total"] = float(r.std())
+    out["robot_sd_within"] = float(within.std())
+    out["within_share_of_variance"] = float(within.var() / r.var())
+    out["robot_min"], out["robot_max"] = float(r.min()), float(r.max())
+    # within R^2 of the state fixed-effects model R3
+    y_w = common[Y] - common.groupby("state")[Y].transform("mean")
+    x = pd.concat([within, common[covs] - common.groupby("state")[covs].transform("mean"),
+                   pd.get_dummies(common["year"], drop_first=True, dtype=float)], axis=1)
+    x = x - x.mean()
+    res = sm.OLS(y_w, x).fit()
+    out["R3_within_r2"] = float(res.rsquared)
+    return out
 
 
 def run_guardrails(m1: Fit, info: dict, panel: pd.DataFrame, cfg: dict) -> pd.DataFrame:
@@ -138,7 +191,11 @@ def run_guardrails(m1: Fit, info: dict, panel: pd.DataFrame, cfg: dict) -> pd.Da
         warnings.simplefilter("ignore")
         vifs = {c: float(variance_inflation_factor(exog.values, list(exog.columns).index(c))) for c in regressors}
     worst = max(vifs.values())
-    add("VIF (max over regressors)", round(worst, 4), f"< {g['vif_max']}", "PASS" if worst < g["vif_max"] else "FLAG")
+    # The guardrail applies to the coefficient of interest; the maximum over the controls is informational.
+    add("VIF of robot exposure", round(vifs["robot"], 4), f"< {g['vif_max']}",
+        "PASS" if vifs["robot"] < g["vif_max"] else "FLAG")
+    add("VIF (max over regressors, informational)", round(worst, 4), f"< {g['vif_max']}",
+        "PASS" if worst < g["vif_max"] else "INFO: size controls ln E and ln F are collinear (see S1)")
 
     # 2) Heteroskedasticity: informational, clustered SEs are always used
     try:

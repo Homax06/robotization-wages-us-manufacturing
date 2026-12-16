@@ -1,0 +1,205 @@
+state,year,rpp
+Alabama,2018,87.378
+Alabama,2019,88.303
+Alabama,2020,87.569
+Alabama,2021,88.256
+Alaska,2018,104.565
+Alaska,2019,103.041
+Alaska,2020,101.339
+Alaska,2021,104.890
+Arizona,2018,97.381
+Arizona,2019,97.779
+Arizona,2020,99.203
+Arizona,2021,96.651
+Arkansas,2018,87.144
+Arkansas,2019,87.744
+Arkansas,2020,88.165
+Arkansas,2021,88.742
+California,2018,111.882
+California,2019,111.134
+California,2020,111.944
+California,2021,112.106
+Colorado,2018,100.290
+Colorado,2019,102.491
+Colorado,2020,103.774
+Colorado,2021,102.830
+Connecticut,2018,104.015
+Connecticut,2019,103.915
+Connecticut,2020,105.119
+Connecticut,2021,102.533
+Delaware,2018,99.252
+Delaware,2019,98.824
+Delaware,2020,96.791
+Delaware,2021,97.212
+District of Columbia,2018,111.317
+District of Columbia,2019,109.228
+District of Columbia,2020,110.881
+District of Columbia,2021,111.624
+Florida,2018,100.318
+Florida,2019,99.645
+Florida,2020,100.604
+Florida,2021,101.287
+Georgia,2018,94.832
+Georgia,2019,94.392
+Georgia,2020,94.478
+Georgia,2021,95.652
+Hawaii,2018,110.929
+Hawaii,2019,111.767
+Hawaii,2020,113.279
+Hawaii,2021,112.495
+Idaho,2018,91.736
+Idaho,2019,92.437
+Idaho,2020,91.023
+Idaho,2021,91.750
+Illinois,2018,100.416
+Illinois,2019,99.453
+Illinois,2020,100.315
+Illinois,2021,101.075
+Indiana,2018,92.802
+Indiana,2019,92.829
+Indiana,2020,91.763
+Indiana,2021,92.512
+Iowa,2018,91.797
+Iowa,2019,91.804
+Iowa,2020,90.610
+Iowa,2021,90.101
+Kansas,2018,92.436
+Kansas,2019,92.734
+Kansas,2020,92.251
+Kansas,2021,91.519
+Kentucky,2018,89.071
+Kentucky,2019,89.597
+Kentucky,2020,89.078
+Kentucky,2021,89.373
+Louisiana,2018,90.755
+Louisiana,2019,91.159
+Louisiana,2020,91.141
+Louisiana,2021,90.825
+Maine,2018,97.649
+Maine,2019,95.607
+Maine,2020,97.888
+Maine,2021,96.962
+Maryland,2018,106.311
+Maryland,2019,105.087
+Maryland,2020,106.396
+Maryland,2021,106.096
+Massachusetts,2018,107.422
+Massachusetts,2019,107.151
+Massachusetts,2020,109.101
+Massachusetts,2021,106.505
+Michigan,2018,94.518
+Michigan,2019,95.359
+Michigan,2020,94.431
+Michigan,2021,94.159
+Minnesota,2018,99.599
+Minnesota,2019,98.759
+Minnesota,2020,97.766
+Minnesota,2021,98.385
+Mississippi,2018,86.157
+Mississippi,2019,86.527
+Mississippi,2020,85.583
+Mississippi,2021,86.410
+Missouri,2018,91.806
+Missouri,2019,92.520
+Missouri,2020,92.162
+Missouri,2021,92.512
+Montana,2018,92.401
+Montana,2019,94.240
+Montana,2020,91.972
+Montana,2021,91.688
+Nebraska,2018,91.838
+Nebraska,2019,92.531
+Nebraska,2020,92.808
+Nebraska,2021,92.243
+Nevada,2018,96.226
+Nevada,2019,98.838
+Nevada,2020,97.191
+Nevada,2021,96.002
+New Hampshire,2018,103.549
+New Hampshire,2019,104.001
+New Hampshire,2020,105.269
+New Hampshire,2021,102.438
+New Jersey,2018,111.019
+New Jersey,2019,111.188
+New Jersey,2020,110.722
+New Jersey,2021,109.082
+New Mexico,2018,91.656
+New Mexico,2019,92.969
+New Mexico,2020,91.805
+New Mexico,2021,90.108
+New York,2018,109.507
+New York,2019,109.426
+New York,2020,110.130
+New York,2021,109.493
+North Carolina,2018,92.894
+North Carolina,2019,91.866
+North Carolina,2020,91.345
+North Carolina,2021,93.485
+North Dakota,2018,91.168
+North Dakota,2019,93.191
+North Dakota,2020,91.816
+North Dakota,2021,91.216
+Ohio,2018,92.985
+Ohio,2019,93.289
+Ohio,2020,91.935
+Ohio,2021,92.172
+Oklahoma,2018,89.646
+Oklahoma,2019,89.332
+Oklahoma,2020,89.630
+Oklahoma,2021,89.546
+Oregon,2018,104.657
+Oregon,2019,103.811
+Oregon,2020,103.243
+Oregon,2021,104.057
+Pennsylvania,2018,98.151
+Pennsylvania,2019,97.979
+Pennsylvania,2020,97.717
+Pennsylvania,2021,96.245
+Rhode Island,2018,102.033
+Rhode Island,2019,102.390
+Rhode Island,2020,101.771
+Rhode Island,2021,101.809
+South Carolina,2018,92.244
+South Carolina,2019,91.490
+South Carolina,2020,90.873
+South Carolina,2021,93.255
+South Dakota,2018,91.206
+South Dakota,2019,91.818
+South Dakota,2020,91.320
+South Dakota,2021,90.347
+Tennessee,2018,89.649
+Tennessee,2019,91.262
+Tennessee,2020,90.502
+Tennessee,2021,90.762
+Texas,2018,97.805
+Texas,2019,98.507
+Texas,2020,98.759
+Texas,2021,98.222
+Utah,2018,96.018
+Utah,2019,97.246
+Utah,2020,95.259
+Utah,2021,94.734
+Vermont,2018,100.204
+Vermont,2019,99.604
+Vermont,2020,102.132
+Vermont,2021,98.431
+Virginia,2018,101.957
+Virginia,2019,100.053
+Virginia,2020,101.003
+Virginia,2021,102.133
+Washington,2018,107.124
+Washington,2019,107.971
+Washington,2020,107.859
+Washington,2021,109.424
+West Virginia,2018,89.411
+West Virginia,2019,88.518
+West Virginia,2020,87.334
+West Virginia,2021,90.670
+Wisconsin,2018,94.028
+Wisconsin,2019,94.476
+Wisconsin,2020,92.666
+Wisconsin,2021,93.261
+Wyoming,2018,92.372
+Wyoming,2019,94.107
+Wyoming,2020,91.836
+Wyoming,2021,91.599

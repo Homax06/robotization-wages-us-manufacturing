@@ -1,0 +1,30 @@
+2026-12-16 18:57:02 | INFO | project=Robotization and Wages in the US Manufacturing Industry | pipeline_version=0.1.0
+2026-12-16 18:57:02 | INFO | python=3.13.18 | platform=Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39
+2026-12-16 18:57:02 | INFO | numpy=2.5.3 pandas=3.0.5 scipy=1.18.1 statsmodels=0.15.0
+2026-12-16 18:57:02 | INFO | config=/home/claude/repo/config.yaml sha256=924358ad854e8d94
+2026-12-16 18:57:02 | INFO | random_seed=42 | data.mode=full | years=2018-2021
+2026-12-16 18:57:02 | INFO | input robots_xlsx  data/raw/ASM Robotics.xlsx sha256=5dc20442376b4c8f
+2026-12-16 18:57:02 | INFO | input qcew         data/raw/qcew (4 csv files)
+2026-12-16 18:57:02 | INFO | input cpi          data/raw/cpi_u_annual.csv sha256=6676ca716292f905
+2026-12-16 18:57:02 | INFO | input rpp          data/raw/bea_rpp_state.csv sha256=fe9a11b28c45d899
+2026-12-16 18:57:02 | INFO | panel built: {'mode': 'full', 'robot_cells': 196, 'robot_withheld': 3, 'robot_flagged_s': 15, 'robot_states_without_wages': 1, 'panel_rows': 195, 'robot_cells_without_wages': ['Alaska 2020'], 'withheld_cells': ['Alaska 2018', 'Montana 2018', 'New Mexico 2021'], 'regression_rows': 192, 'withheld_share': 0.015306122448979591}
+2026-12-16 18:57:02 | INFO | reproducibility check: identical (sha256 ceacfffa993b7798)
+2026-12-16 18:57:02 | INFO | M0 | ok | n=192 | coef=-0.0042 p=0.0525
+2026-12-16 18:57:02 | INFO | M1 | ok | n=192 | coef=-0.0044 p=0.0384
+2026-12-16 18:57:02 | INFO | R1 | ok | n=192 | coef=-0.0053 p=0.1537
+2026-12-16 18:57:02 | INFO | R2 | ok | n=177 | coef=-0.0046 p=0.0346
+2026-12-16 18:57:02 | INFO | R3 | ok | n=192 | coef=-0.0000 p=0.9546
+2026-12-16 18:57:02 | INFO | R4 | ok | n=192 | coef=-0.0029 p=0.0826
+2026-12-16 18:57:02 | INFO | R5 | ok | n=192 | coef=-0.0074 p=0.0011
+2026-12-16 18:57:02 | INFO | R6 | ok | n=192 | coef=-0.0058 p=0.0222
+2026-12-16 18:57:02 | INFO | R7 | ok | n=144 | coef=-0.0051 p=0.0121
+2026-12-16 18:57:02 | INFO | S1 | ok | n=192 | coef=-0.0044 p=0.0384
+2026-12-16 18:57:02 | INFO | S2 | ok | n=192 | coef=-0.0021 p=0.2187
+2026-12-16 18:57:02 | INFO | guardrail | VIF of robot exposure | 1.551 | PASS
+2026-12-16 18:57:02 | INFO | guardrail | VIF (max over regressors, informational) | 16.4888 | INFO: size controls ln E and ln F are collinear (see S1)
+2026-12-16 18:57:02 | INFO | guardrail | Breusch-Pagan p-value | 2.6e-05 | FLAG (clustered SE used)
+2026-12-16 18:57:02 | INFO | guardrail | Jarque-Bera p-value | 0.082305 | PASS
+2026-12-16 18:57:02 | INFO | guardrail | Min states per year in M1 sample | 47.0 | PASS
+2026-12-16 18:57:02 | INFO | guardrail | Share of withheld robot cells | 0.0153 | PASS
+2026-12-16 18:57:02 | INFO | decision: REJECT H0 at alpha = 0.05: b1 = -0.0044 (p = 0.0384), i.e. -0.44% change in real wages per +1 percentage point of robot exposure.
+2026-12-16 18:57:02 | INFO | outputs written to /home/claude/repo/results | runtime 0.38 s

@@ -1,9 +1,9 @@
 {
   "pipeline_version": "0.1.0",
-  "started_at": "2026-10-29T05:20:59.704842+00:00",
-  "python": "3.13.16",
-  "os": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "started_at": "2026-12-16T13:57:02.907358+00:00",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor",
   "cpu_count": 2,
   "ram_gb": 7.84,
   "packages": {
@@ -14,7 +14,7 @@
   },
   "config": {
     "path": "config.yaml",
-    "sha256": "68a4a399947602c7a0d3ff86ca9a04b5eb708418bd79f3e797efafe91d7a2698"
+    "sha256": "924358ad854e8d94fed241b76e46616b6c41497853a02491fa8cf1e64c980c4a"
   },
   "data_mode": "full",
   "inputs": {
@@ -34,15 +34,19 @@
     "cpi": {
       "path": "data/raw/cpi_u_annual.csv",
       "sha256": "6676ca716292f9056cdc1446f5d3d77344f4068f3d37c18ccc1f08ad7c902856"
+    },
+    "rpp": {
+      "path": "data/raw/bea_rpp_state.csv",
+      "sha256": "fe9a11b28c45d8997cb09b1170963d697b5e0fb28a2946c4d3284bdc5b3cce61"
     }
   },
   "random_seed": 42,
-  "n_warmup": 20,
+  "n_warmup": 0,
   "n_runs": 1000,
   "models": [
     "M0",
     "M1"
   ],
-  "finished_at": "2026-10-29T05:21:28.432857+00:00",
-  "n_records": 2040
+  "finished_at": "2026-12-16T13:57:23.803451+00:00",
+  "n_records": 2000
 }

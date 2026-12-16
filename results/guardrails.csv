@@ -1,0 +1,8 @@
+check,value,criterion,status
+VIF of robot exposure,1.551,< 10,PASS
+"VIF (max over regressors, informational)",16.4888,< 10,INFO: size controls ln E and ln F are collinear (see S1)
+Breusch-Pagan p-value,2.6e-05,> 0.05,FLAG (clustered SE used)
+Jarque-Bera p-value,0.082305,> 0.05,PASS
+Min states per year in M1 sample,47.0,>= 45,PASS
+Share of withheld robot cells,0.0153,<= 0.1,PASS
+Pipeline reproducibility (two runs),identical,identical result tables,PASS

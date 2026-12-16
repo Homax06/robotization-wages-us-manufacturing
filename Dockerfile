@@ -1,6 +1,6 @@
 # Reproducible environment for the robotization-wages pipeline.
 # Build:  docker build -t robots-wages .
-# Run:    docker run --rm -v "$(pwd)/results:/app/results" robots-wages
+# Run:    docker run --rm -v "$(pwd)/results:/app/results" -v "$(pwd)/reports:/app/reports" robots-wages
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,7 +16,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY config.yaml pytest.ini ./
 COPY src ./src
 COPY tests ./tests
-COPY data/sample ./data/sample
+COPY data ./data
+COPY reports ./reports
 
-# Default: run the pipeline on the sample data (writes tables, plot and log to /app/results).
-CMD ["python", "-m", "src.main", "--config", "config.yaml"]
+# Default: reproduce every table and figure of the paper from the raw data in data/raw.
+#   docker run --rm -v "$(pwd)/reports:/app/reports" -v "$(pwd)/results:/app/results" robots-wages
+CMD ["python", "-m", "src.reproduce"]

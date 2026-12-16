@@ -20,15 +20,13 @@ Thumbs.db
 # Logs
 *.log
 
-# Generated results (re-created by the pipeline)
-results/*
-!results/.gitkeep
+# Generated results ARE kept in the repository (raw output logs for the paper tables)
+!results/run.log
 
-# Raw data is large and downloaded by the user (see data/README.md); keep only the folder
-data/raw/*
-!data/raw/.gitkeep
-# bootstrap log and its environment metadata (Task 3 requires them in the repo)
-!data/raw/test_run.jsonl
-!data/raw/test_run_meta.json
-*.xlsx
+# Raw public data (about 3 MB) IS in the repository, so the paper can be reproduced with one command.
+!data/raw/
+!data/raw/**
 *.zip
+
+# Local working files that must never be published (e.g. drafts, reviews of other papers)
+Claude outputs/

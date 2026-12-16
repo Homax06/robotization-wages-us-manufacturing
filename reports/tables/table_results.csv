@@ -1,0 +1,13 @@
+model,description,n_obs,coef,ci_low,ci_high,p_value,adj_r2,rmse,pct_change_per_sd
+M0,Baseline: ln(real wage) on robot exposure only,192,-0.4179,-0.8405,0.0047,0.0525,0.0441,0.153,-3.4261
+M1,"Main: + ln E, ln F and year effects",192,-0.44,-0.8555,-0.0244,0.0384,0.3197,0.1274,-3.6038
+R1,Industry-composition-adjusted (demeaned) exposure,192,-0.534,-1.2746,0.2067,0.1537,0.302,0.129,-4.3567
+R2,Drop cells flagged (s),177,-0.4573,-0.8799,-0.0346,0.0346,0.336,0.1283,-3.7427
+R3,Add state fixed effects,192,-0.0029,-0.1041,0.0983,0.9546,0.9896,0.0136,-0.024
+R4,Wages deflated by BEA regional price parities,192,-0.2854,-0.6091,0.0383,0.0826,0.2379,0.1006,-2.3528
+R5,One size control only: ln E,192,-0.743,-1.1732,-0.3127,0.0011,0.2531,0.1338,-6.0096
+R6,Weighted by manufacturing employment,192,-0.5818,-1.0769,-0.0867,0.0222,0.5124,0.1326,-4.7377
+R7,Exclude 2020 (COVID-19),144,-0.5055,-0.8952,-0.1158,0.0121,0.3329,0.1252,-4.129
+S1,"Size as ln E + ln(E/F): same fit as M1, lower VIF",192,-0.44,-0.8555,-0.0244,0.0384,0.3197,0.1274,-3.6038
+S2,ln RPP added as a control,192,-0.2068,-0.5406,0.1269,0.2187,0.6063,0.0966,-1.7106
+B1,"Between: state means, n = 49 (HC1 SE)",49,-0.5447,-1.0935,0.0041,0.0516,0.3017,,-4.4423

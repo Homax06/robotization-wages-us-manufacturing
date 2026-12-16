@@ -244,11 +244,17 @@ def build_panel(cfg: dict) -> tuple[pd.DataFrame, dict]:
 
     panel = robots.merge(qcew, on=["state", "year"], how="inner", validate="one_to_one")
     panel = panel[panel["real_pay"] > 0].copy()
+    # Optional: BEA Regional Price Parities (all items, US = 100) for a cost-of-living adjustment (R4).
+    if src.get("rpp"):
+        rpp = pd.read_csv(resolve(cfg, src["rpp"]))
+        panel = panel.merge(rpp[["state", "year", "rpp"]], on=["state", "year"], how="left", validate="one_to_one")
+        panel["ln_wage_rpp"] = np.log(panel["real_pay"] * 100.0 / panel["rpp"])
     panel["robot"] = panel["exposure_pct"]
     panel["robot_demeaned"] = panel["demeaned_pct"]
     panel["ln_wage_real"] = np.log(panel["real_pay"])
     panel["ln_employment"] = np.log(panel["employment"])
     panel["ln_establishments"] = np.log(panel["establishments"])
+    panel["ln_avg_size"] = panel["ln_employment"] - panel["ln_establishments"]  # ln(employees per establishment)
     panel = panel.sort_values(["state", "year"]).reset_index(drop=True)
 
     robot_cells = len(robots)
@@ -259,6 +265,11 @@ def build_panel(cfg: dict) -> tuple[pd.DataFrame, dict]:
         "robot_flagged_s": int(robots["exposure_flagged"].sum()),
         "robot_states_without_wages": int(len(robots) - len(panel)),
         "panel_rows": int(len(panel)),
+        "robot_cells_without_wages": [f"{r.state} {r.year}" for r in
+                                      robots.merge(qcew, on=["state", "year"], how="left", indicator=True)
+                                      .query("_merge == 'left_only'").itertuples()],
+        "withheld_cells": [f"{r.state} {r.year}" for r in robots[robots["exposure_pct"].isna()].itertuples()],
+        "regression_rows": int(panel["robot"].notna().sum()),
     }
     info["withheld_share"] = info["robot_withheld"] / robot_cells if robot_cells else math.nan
     return panel, info

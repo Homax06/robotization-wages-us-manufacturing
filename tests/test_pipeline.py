@@ -40,7 +40,7 @@ def test_primary_metric_is_finite_and_consistent(cfg):
 
 def test_guardrails_are_reported(cfg):
     g = compute(cfg)["guardrails"]
-    assert {"VIF (max over regressors)", "Breusch-Pagan p-value", "Jarque-Bera p-value",
+    assert {"VIF of robot exposure", "VIF (max over regressors, informational)", "Breusch-Pagan p-value", "Jarque-Bera p-value",
             "Min states per year in M1 sample", "Share of withheld robot cells"} <= set(g["check"])
 
 
@@ -65,3 +65,11 @@ def test_cli_fails_cleanly_when_inputs_are_missing(tmp_path):
     bad = tmp_path / "config.yaml"
     bad.write_text(cfg_text, encoding="utf-8")            # full mode, but data/raw is empty in this folder
     assert main(["--config", str(bad), "--output-dir", str(tmp_path / "out")]) == 1
+
+
+def test_all_main_specifications_use_the_same_sample(cfg):
+    """Reviewer comment: every specification except R2 and R7 uses one sample."""
+    cfg = dict(cfg)
+    res = compute(cfg)["results"].set_index("model")
+    same = [m for m in res.index if m not in ("R2", "R7") and res.loc[m, "status"] == "ok"]
+    assert res.loc[same, "n_obs"].nunique() == 1

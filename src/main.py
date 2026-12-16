@@ -21,7 +21,7 @@ import scipy
 import statsmodels
 
 from . import __version__
-from .analysis import qq_plot, run_guardrails, run_models
+from .analysis import between_and_within, qq_plot, run_guardrails, run_models
 from .config import load_config, resolve, sha256_file, sha256_text
 from .load_data import build_panel
 
@@ -33,7 +33,9 @@ def compute(cfg: dict) -> dict:
     panel, info = build_panel(cfg)
     results, m1 = run_models(panel, cfg)
     guardrails = run_guardrails(m1, info, panel, cfg)
+    extra = between_and_within(panel, cfg)
     return {
+        "extra": extra,
         "panel": panel,
         "info": info,
         "results": results.round(6),
@@ -73,6 +75,11 @@ def write_outputs(cfg: dict, out: dict, out_dir: Path, repro_ok: bool | None) ->
     (out_dir / "results_table.csv").write_text(_csv(results), encoding="utf-8")
     (out_dir / "guardrails.csv").write_text(_csv(guard), encoding="utf-8")
     out["panel"].to_csv(out_dir / "panel_used.csv", index=False, float_format="%.6f")
+    import json
+    flow = {k: info[k] for k in ("robot_cells", "robot_cells_without_wages", "panel_rows", "withheld_cells",
+                                 "regression_rows", "robot_flagged_s") if k in info}
+    (out_dir / "sample_flow.json").write_text(json.dumps(flow, indent=2), encoding="utf-8")
+    (out_dir / "between_within.json").write_text(json.dumps(out["extra"], indent=2), encoding="utf-8")
     qq_plot(out["m1"], out_dir / "qq_plot.png")
 
     decision = _decision(results, float(cfg["model"]["alpha"]), info["mode"])

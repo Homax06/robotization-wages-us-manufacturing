@@ -1,5 +1,5 @@
 model,metric,description,n,mean,sd,median,p25,p75,p95,p99,ci95_low,ci95_high,ci_method,share_below_zero,n_outliers_iqr,error_rate
-M0,coef_robot,"Coefficient on robot exposure (beta_1, log points per pp)",1000,-0.004080,0.002068,-0.003980,-0.005404,-0.002715,-0.000783,0.000502,-0.008291,-0.000224,percentile bootstrap of beta_1 (states resampled),0.984000,11,0.000000
-M0,runtime_ms,Model fit runtime (ms),1000,3.223628,0.556649,3.045850,2.849075,3.341050,4.467160,5.047961,3.018691,3.071400,bootstrap CI of the median,,100,0.000000
-M1,coef_robot,"Coefficient on robot exposure (beta_1, log points per pp)",1000,-0.004472,0.002145,-0.004392,-0.005901,-0.003081,-0.000926,0.000655,-0.008681,-0.000439,percentile bootstrap of beta_1 (states resampled),0.983000,6,0.000000
-M1,runtime_ms,Model fit runtime (ms),1000,4.467379,0.770744,4.223700,3.953750,4.611925,6.160850,7.180791,4.186234,4.256100,bootstrap CI of the median,,91,0.000000
+M0,coef_robot,"Coefficient on robot exposure (beta_1, log points per pp)",1000,-0.004083,0.002074,-0.003963,-0.005421,-0.002712,-0.000783,0.000502,-0.008291,-0.000224,percentile bootstrap of beta_1 (states resampled),0.984000,11,0.000000
+M0,runtime_ms,Model fit runtime (ms),1000,2.523086,0.335226,2.424100,2.313100,2.661650,2.961550,3.721735,2.406392,2.451300,bootstrap CI of the median,,34,0.000000
+M1,coef_robot,"Coefficient on robot exposure (beta_1, log points per pp)",1000,-0.004462,0.002148,-0.004385,-0.005875,-0.003074,-0.000921,0.000655,-0.008681,-0.000439,percentile bootstrap of beta_1 (states resampled),0.983000,7,0.000000
+M1,runtime_ms,Model fit runtime (ms),1000,3.350860,0.348543,3.239000,3.139850,3.526375,3.748045,4.736468,3.223550,3.257700,bootstrap CI of the median,,22,0.000000

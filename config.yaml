@@ -27,10 +27,12 @@ data:
     robots_sheet_demeaned: "Percent of... Geo demean"
     qcew: data/raw/qcew      # folder with QCEW annual CSV files (or a single CSV file)
     cpi: data/raw/cpi_u_annual.csv
+    rpp: data/raw/bea_rpp_state.csv   # BEA SARPP, line 1 (RPPs: All items), US = 100
     downloaded_on:           # fill in the download date of each raw file
       robots_xlsx: 2026-10-11
       qcew: 2026-10-29
       cpi: 2026-10-22
+      rpp: 2026-12-16
 
 model:
   alpha: 0.05                # significance level
@@ -51,7 +53,7 @@ guardrails:
   max_bootstrap_error_rate: 0.05   # share of failed bootstrap replicates that is still acceptable
 
 benchmark:                   # cluster bootstrap of M0 and M1 (src/collector.py)
-  n_warmup: 20               # first replicates, logged with phase = "warmup", excluded from metrics
+  n_warmup: 0                # no warm-up: bootstrap draws are independent (reviewer comment)
   n_runs: 1000               # replicates logged with phase = "benchmark"
   models: [M0, M1]           # estimated on the same resampled panel in every replicate
   output: data/raw/test_run.jsonl

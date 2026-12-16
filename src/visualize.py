@@ -195,15 +195,27 @@ def fig_coefficients(table: pd.DataFrame) -> plt.Figure:
 
 
 def make_all(cfg: dict, panel: pd.DataFrame, bench: pd.DataFrame, out_dir: Path) -> list[Path]:
-    set_style()
-    seed = int(cfg["project"]["random_seed"])
-    np.random.seed(seed)
-    table, _ = run_models(panel, cfg)
-    paths = []
-    paths += save(fig_wage_vs_exposure(panel, seed=seed), out_dir, "fig1_latency_vs_load")
-    paths += save(fig_bootstrap_distribution(bench), out_dir, "fig2_distribution_boxplot")
-    paths += save(fig_coefficients(table), out_dir, "fig3_coefficients")
-    return paths
+    """Figures of the paper (same files as python -m src.paper_figures).
+
+    Needs the outputs of python -m src.main (results/) for the model table, the sample flow
+    and the between-state regression.
+    """
+    import json
+
+    from . import paper_figures as pf
+
+    res_dir = resolve(cfg, cfg["output"]["dir"])
+    table = pd.read_csv(res_dir / "results_table.csv")
+    between = json.loads((res_dir / "between_within.json").read_text(encoding="utf-8"))
+    flow = json.loads((res_dir / "sample_flow.json").read_text(encoding="utf-8"))
+    if "phase" not in bench:
+        bench = bench.assign(phase="benchmark")
+    pf._style()
+    out_dir = Path(out_dir)
+    return [pf._save(pf.fig_pipeline(flow), out_dir, "fig0_pipeline"),
+            pf._save(pf.fig_scatter(panel, None), out_dir, "fig1_wage_vs_exposure"),
+            pf._save(pf.fig_forest(table, between), out_dir, "fig2_coefficients"),
+            pf._save(pf.fig_bootstrap(bench), out_dir, "fig3_bootstrap")]
 
 
 def main(argv: list[str] | None = None) -> int:

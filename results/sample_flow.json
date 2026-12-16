@@ -1,0 +1,14 @@
+{
+  "robot_cells": 196,
+  "robot_cells_without_wages": [
+    "Alaska 2020"
+  ],
+  "panel_rows": 195,
+  "withheld_cells": [
+    "Alaska 2018",
+    "Montana 2018",
+    "New Mexico 2021"
+  ],
+  "regression_rows": 192,
+  "robot_flagged_s": 15
+}

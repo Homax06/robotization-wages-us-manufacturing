@@ -1,0 +1,432 @@
+\documentclass[conference]{IEEEtran}
+
+% ---------- Packages ----------
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\begin{document}
+
+\title{Robotization and Wages in the US Manufacturing Industry}
+
+\author{
+\IEEEauthorblockN{Nursultan Abukhanov}
+\IEEEauthorblockA{\textit{Statistics and Data Science} \\
+\textit{Narxoz University}\\
+Almaty, Kazakhstan}
+\and
+\IEEEauthorblockN{Aruna Zhakipova}
+\IEEEauthorblockA{\textit{Statistics and Data Science} \\
+\textit{Narxoz University}\\
+Almaty, Kazakhstan}
+}
+
+\maketitle
+
+\begin{abstract}
+Evidence on the wage effects of industrial robots is mixed, and most US
+studies rely on indirect exposure measures and data that end before 2008. This
+paper examines whether the share of manufacturing employees exposed to robots,
+taken from the experimental robotics tables of the Annual Survey of
+Manufactures, is associated with real wages across US states. We build a panel
+of 192 state-years (49 states, 2018--2021) that links robot exposure to real
+average annual pay and estimate pooled OLS regressions with state-clustered
+standard errors, a cluster bootstrap, and eight alternative specifications.
+In the pre-specified main model, a one-percentage-point higher exposure is
+associated with 0.44\% lower real pay (95\% confidence interval from $-0.86\%$
+to $-0.02\%$, $p = 0.038$), or about 3.6\% per standard deviation of exposure.
+The sign is the same in all pooled and between-state specifications, but
+significance depends on the specification: the estimate weakens to $-0.29\%$
+($p = 0.083$) when pay is adjusted for state price levels and disappears with
+state fixed effects. We therefore read the results as weak evidence of a small
+negative association that reflects persistent differences between states,
+partly in the cost of living, and not as a causal effect of robots on wages.
+\end{abstract}
+
+\begin{IEEEkeywords}
+robotization, automation, wages, manufacturing, panel regression
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+Task-based models suggest that robots affect labor through two opposing
+forces: displacement, as machines take over tasks of workers, and higher
+productivity, which raises the demand for labor in non-automated
+tasks~\cite{acemogluRaceManMachine2018,acemogluArtificialIntelligenceAutomation2018}.
+The net effect on wages is therefore an empirical question. Cross-country
+evidence indicates that robots raised labor productivity without significantly
+reducing total employment~\cite{graetzRobotsWork2018}, whereas evidence from US
+local labor markets points to lower employment and wages in areas more exposed
+to robots~\cite{acemogluRobotsJobsEvidence}. Automation is also linked to the US wage
+structure~\cite{acemogluTasksAutomationRise2022}, the labor
+share~\cite{autorAutomationLaborShareDisplacing2018}, the wage--productivity
+gap~\cite{prettnerStagnantWagesFace2023}, and labor-force
+exits~\cite{digiacomoRobotsNonParticipationUnited2026}.
+
+Two recent meta-analyses find an average wage effect close to zero with large
+heterogeneity, and both report more adverse estimates for the United States and
+for
+manufacturing~\cite{jurkatRobotsWagesMetaanalysis2025,guarascioRobotsVsWorkers2025a}.
+At the same time, the main US evidence measures exposure indirectly---by
+allocating industry-level robot stocks to
+regions~\cite{acemogluRobotsJobsEvidence} or by patent-based exposure of
+occupations~\cite{fossenHowArePatented2022}---and the regional analysis ends
+before 2008. Little is known about whether a direct, survey-based measure of
+robot use in US manufacturing is related to wage levels across states in the
+most recent period.
+
+This paper addresses this gap with a state-by-year panel of US manufacturing
+(NAICS 31--33) for 2018--2021 that combines robot exposure from the Annual
+Survey of Manufactures (ASM) with real pay from the Quarterly Census of
+Employment and Wages (QCEW). Two research questions guide the study:
+\begin{itemize}
+  \item \textbf{RQ1:} Is a higher share of manufacturing employees exposed to
+  robots in a US state associated with a different level of real manufacturing
+  pay?
+  \item \textbf{RQ2:} Does this association persist under alternative
+  specifications, in particular when state price levels and stable differences
+  between states are taken into account?
+\end{itemize}
+The contributions of this paper are as follows:
+\begin{itemize}
+  \item A reproducible panel linking a direct robot-exposure measure to real
+  manufacturing pay for 49 states.
+  \item Estimates with cluster-robust and bootstrap inference, per pp and per
+  standard deviation (SD) of exposure.
+  \item Nine alternative specifications which suggest that the association
+  reflects differences between states, partly in price levels.
+  \item An open repository with data, code, and results\footnote{\url{https://github.com/Homax06/robotization-wages-us-manufacturing}}.
+\end{itemize}
+
+% =====================================================================
+\section{Methodology}\label{sec:method}
+
+\subsection{Data and Sample}\label{subsec:data}
+The unit of observation is a US state $i$ in a year $t$ for the private
+manufacturing sector (NAICS 31--33) over 2018--2021. Robot exposure $R_{it}$ is
+the percentage of manufacturing employees exposed to industrial robots from the
+experimental ASM robotics tables~\cite{censusASMRobotics}. The Census Bureau
+defines a plant as using robots if it has active robots, robot purchases, or
+capital expenditures on robotic equipment; exposure is the share of
+manufacturing employment located in such plants. It therefore measures how
+widespread robot-using plants are, not whether a worker operates a robot or how
+many robots are used. Average annual pay, employment $E_{it}$, and the number
+of establishments $F_{it}$ come from the QCEW annual averages~\cite{blsQCEW}.
+Average annual pay (total pay per employee) is not an hourly wage and also
+reflects hours and bonuses, but it is the only pay measure with the same
+coverage as the ASM. Nominal pay is converted into 2021 dollars with the national
+CPI-U~\cite{blsCPI}, $W_{it} = W^{\mathrm{nom}}_{it}\,\mathrm{CPI}_{2021} /
+\mathrm{CPI}_{t}$. For a cost-of-living check we also use the state Regional
+Price Parities (RPP, all items, US $= 100$) of the Bureau of Economic
+Analysis~\cite{beaRPP}. The District of Columbia and Hawaii are excluded because most of their robot
+cells are withheld. The sample flow is: $49 \times 4 = 196$ robot cells;
+$-1$ state-year without QCEW pay (Alaska 2020) $= 195$ panel rows; $-3$ cells
+withheld by the Census Bureau (Alaska 2018, Montana 2018, New Mexico 2021)
+$= 192$ state-years. Another 15 of the 192 cells are flagged ``(s)'' (standard
+error above 40\%). All specifications use the same 192 state-years, except R2
+(no ``(s)'' cells, $n = 177$) and R7 (no 2020, $n = 144$)
+(Fig.~\ref{fig:pipeline}, Table~\ref{tab:params}).
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.78\columnwidth]{figures/fig0_pipeline.pdf}
+  \caption{Data and analysis pipeline with the sample flow.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Econometric Model}\label{subsec:model}
+The main model (M1), specified in advance in the study's methodology card,
+relates log real pay to robot exposure, two size controls, and year effects:
+\begin{equation}
+  \begin{split}
+    \ln W_{it} = {} & \beta_0 + \beta_1 R_{it} + \gamma_1 \ln E_{it}
+                     + \gamma_2 \ln F_{it} \\
+                    & + \textstyle\sum_{s=2019}^{2021} \tau_s\, \mathbb{I}[t = s]
+                     + \varepsilon_{it},
+  \end{split}
+  \label{eq:main}
+\end{equation}
+where $\tau_s$ absorb nationwide shocks such as COVID-19. The size controls
+separate exposure from the scale of a state's manufacturing, which is
+related to both pay and robot use, since robots are far more common in large
+plants. The baseline model (M0) is
+\eqref{eq:main} with $\gamma_1 = \gamma_2 = \tau_s = 0$. Because the outcome is
+in logs and exposure in percentage points (pp), $100\,\beta_1$ approximates the
+percent change in real pay per $+1$~pp of exposure. With the regressor vector
+$\mathbf{x}_{it} = (1, R_{it}, \ln E_{it}, \ln F_{it}, \mathbb{I}[t{=}2019],
+\mathbb{I}[t{=}2020], \mathbb{I}[t{=}2021])^{\top}$, the coefficients are
+estimated by OLS,
+\begin{equation}
+  \hat{\boldsymbol{\theta}}
+  = \arg\min_{\boldsymbol{\theta}} \sum_{i,t}
+    \bigl(\ln W_{it} - \mathbf{x}_{it}^{\top}\boldsymbol{\theta}\bigr)^{2}
+  = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{y},
+  \label{eq:ols}
+\end{equation}
+and $H_0\colon \beta_1 = 0$ is tested against $H_1\colon \beta_1 \neq 0$
+at $\alpha = 0.05$.
+
+\begin{table}[!t]
+  \caption{Study Parameters}
+  \label{tab:params}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    Unit, period          & State $\times$ year, 2018--2021 \\
+    Sector                & Manufacturing, NAICS 31--33, private \\
+    Sample flow           & $196 - 1$ (no pay) $- 3$ (withheld) $= 192$ \\
+    Outcome               & $\ln$ real average annual pay (2021 US\$) \\
+    Exposure              & \% of employees in robot-using plants \\
+    Controls (M1)         & $\ln E_{it}$, $\ln F_{it}$, year effects \\
+    Estimator             & OLS, SE clustered by state, $t_{G-1}$, $G = 49$ \\
+    Bootstrap             & Pairs cluster, $B = 1000$, seed 42 \\
+    Significance level    & $\alpha = 0.05$, two-sided \\
+    Guardrails            & VIF$(R) < 10$; JB $p > 0.05$; \\
+                          & BP $p \le 0.05 \Rightarrow$ clustered SE \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Inference, Diagnostics, and Robustness}\label{subsec:inference}
+Standard errors are clustered by state, and with only $G = 49$ clusters,
+tests use the $t$ distribution with $G - 1 = 48$ degrees of
+freedom~\cite{cameronPractitionersGuideClusterRobust2015}. As a second measure
+of uncertainty, a pairs cluster bootstrap resamples the 49 states with
+replacement $B = 1000$ times and takes the 2.5th and 97.5th percentiles of
+$\hat{\beta}_1$~\cite{cameronBootstrapBasedImprovements2008}. The guardrails
+apply to the coefficient of interest: the variance inflation factor (VIF) of
+$R_{it}$ must stay below 10, the Jarque--Bera (JB)
+test~\cite{jarqueTestNormalityObservations1987} checks the normality of the
+residuals, and a Breusch--Pagan (BP)
+rejection~\cite{breuschSimpleTestHeteroscedasticity1979} is handled by the
+clustered standard errors.
+
+Eight checks modify M1: R1 uses industry-composition-adjusted (demeaned)
+exposure; R2 drops the ``(s)'' cells; R3 adds state fixed effects, so that
+$\beta_1$ is identified only from changes within states; R4 deflates pay by
+$\mathrm{RPP}_{it}/100$ in addition to the CPI-U; R5 keeps only one size
+control ($\ln E_{it}$); R6 weights observations by manufacturing employment;
+and R7 excludes 2020. Finally, B1 is a between-state regression of the state
+means of the M1 variables ($n = 49$, heteroskedasticity-robust standard
+errors), which uses only cross-sectional information. 
+
+% =====================================================================
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimental Setup}\label{subsec:setup}
+Models are estimated in Python 3.13 with \texttt{statsmodels} 0.15; all
+package versions are pinned in \texttt{requirements.txt}.
+Table~\ref{tab:desc} summarizes the regression sample. Exposure varies mostly between states: only 20\% of its variance is within
+states over time (within-state SD 3.7~pp vs.\ total SD 8.3~pp).
+Fig.~\ref{fig:scatter} shows the raw data.
+
+\begin{table}[!t]
+  \caption{Descriptive Statistics of the Regression Sample}
+  \label{tab:desc}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Variable & Mean & SD & Median & Min & Max \\
+    \midrule
+    Robot exposure (\%)       & 23.5  & 8.3   & 22.8  & 6.4  & 45.5   \\
+    Real pay (2021 US\$, k)   & 70.3  & 11.8  & 66.2  & 51.8 & 119.2  \\
+    Employment (k persons)    & 258.8 & 249.5 & 183.4 & 9.6  & 1322.5 \\
+    Establishments (k)        & 7.4   & 7.9   & 5.1   & 0.6  & 44.7   \\
+    RPP (US $=100$)           & 96.7  & 6.6   & 94.8  & 85.6 & 112.1  \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  \parbox{\columnwidth}{\footnotesize $n = 192$ state-years, 49 states,
+  2018--2021. Sources: Census ASM, BLS QCEW, BLS CPI-U, BEA RPP.}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.82\columnwidth]{figures/fig1_wage_vs_exposure.pdf}
+  \caption{Real average annual pay (log scale) against robot exposure by state
+  and year ($n = 192$). Dashed line: pooled OLS fit of the baseline M0.}
+  \label{fig:scatter}
+\end{figure}
+
+\subsection{Main Results (RQ1)}\label{subsec:main}
+Table~\ref{tab:results} and Fig.~\ref{fig:coef} report all specifications.
+Without controls (M0), one additional percentage point of exposure is
+associated with 0.42\% lower real pay ($p = 0.052$). In the main model M1 the
+coefficient barely changes ($-0.44\%$, CI $[-0.86, -0.02]$, $p = 0.038$)
+and the fit improves (adjusted $R^2$ 0.044 to 0.320, RMSE 0.153 to 0.127). The cluster
+bootstrap gives $[-0.87, -0.04]$ for M1 and 98\% of its 1000 estimates are
+negative (Fig.~\ref{fig:boot}). For M0, the bootstrap interval
+$[-0.83, -0.02]$ excludes zero while the cluster-robust one $[-0.84, 0.00]$
+just includes it, which shows how close M0 is to the threshold. Scaled to the data, the M1 estimate
+corresponds to $-3.6\%$ real pay per one-SD (8.3~pp) difference in exposure
+(up to $-6.9\%$ at the interval bound) and to about $-16\%$ across the observed
+range of exposure. With respect to RQ1, H$_0$ is rejected at the 5\% level in
+M1, but given $p = 0.038$, the M0 result, and the checks below, we regard this
+as weak evidence of a negative association.
+
+\begin{table}[!t]
+  \caption{Baseline, Main Model, and Alternative Specifications}
+  \label{tab:results}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrcrrr@{}}
+    \toprule
+    Model & $100\hat{\beta}_1$ & 95\% CI & $p$ & \% per SD & $n$ \\
+    \midrule
+M0 baseline & $-0.42$ & $[-0.84,\ 0.00]$ & 0.052 & $-3.4$ & 192 \\
+\textbf{M1 main} & $\mathbf{-0.44}$ & $[-0.86,\ -0.02]$ & \textbf{0.038} & $-3.6$ & 192 \\
+\midrule
+R1 adj.\ exposure & $-0.53$ & $[-1.27,\ 0.21]$ & 0.154 & $-4.4$ & 192 \\
+R2 no ``(s)'' & $-0.46$ & $[-0.88,\ -0.03]$ & 0.035 & $-3.7$ & 177 \\
+R3 state FE & $0.00$ & $[-0.10,\ 0.10]$ & 0.955 & $0.0$ & 192 \\
+R4 RPP-deflated & $-0.29$ & $[-0.61,\ 0.04]$ & 0.083 & $-2.4$ & 192 \\
+R5 only $\ln E$ & $-0.74$ & $[-1.17,\ -0.31]$ & 0.001 & $-6.0$ & 192 \\
+R6 weighted & $-0.58$ & $[-1.08,\ -0.09]$ & 0.022 & $-4.7$ & 192 \\
+R7 no 2020 & $-0.51$ & $[-0.90,\ -0.12]$ & 0.012 & $-4.1$ & 144 \\
+B1 between & $-0.54$ & $[-1.09,\ 0.00]$ & 0.052 & $-4.4$ & 49 \\
+    \bottomrule
+  \end{tabular}\\[2pt]
+  \parbox{\columnwidth}{\footnotesize $100\hat{\beta}_1$: \% change in real
+  pay per $+1$~pp of exposure; \% per SD: $100(e^{8.34\hat{\beta}_1}-1)$.
+  95\% CI from SE clustered by state ($t_{48}$); B1: HC1 SE.}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_coefficients.pdf}
+  \caption{Estimated effect with 95\% cluster-robust confidence intervals in
+  all specifications (a specification curve). Orange: $p \ge 0.05$; dashed
+  line: no effect.}
+  \label{fig:coef}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.82\columnwidth]{figures/fig3_bootstrap.pdf}
+  \caption{Robot coefficient over 1000 cluster-bootstrap replicates (seed 42),
+  with 95\% bootstrap intervals and shares of negative estimates.}
+  \label{fig:boot}
+\end{figure}
+
+\subsection{Robustness (RQ2)}\label{subsec:robust}
+The sign is negative in all pooled and between-state specifications, but
+significance varies (Fig.~\ref{fig:coef}). The estimate is stable when
+unreliable cells are removed (R2), when large states receive more weight (R6:
+$-0.58\%$), and when the COVID-19 year is excluded (R7: $-0.51\%$). It is
+larger with only one size control (R5: $-0.74\%$; with only $\ln F$:
+$-0.61\%$, $p = 0.004$), so the two collinear controls make the estimate
+smaller, not larger. Replacing $\ln F$ by average plant size $\ln(E/F)$ gives
+exactly the M1 estimate with a maximum VIF of 1.69 instead of 16.5, so the high
+VIF of M1 concerns only the controls; the VIF of $R_{it}$ is 1.55.
+
+Two checks weaken the result. Deflating pay by state price levels (R4) reduces
+the estimate by a third to $-0.29\%$ ($p = 0.083$), and adding $\ln$ RPP as a
+control gives $-0.21\%$ ($p = 0.22$): high-exposure states tend to be cheaper
+($r = -0.31$), so part of the M1 association reflects lower nominal price
+levels rather than lower purchasing power. With industry-adjusted exposure
+(R1) the interval includes zero. With state fixed effects (R3) the effect
+disappears, while the within-state $R^2$ is 0.57. Since 20\% of the
+variance of exposure is within states, R3 does not rest on zero variation, but
+short-run changes may be mostly survey noise, so it cannot rule out a small
+within-state effect. The between
+regression B1 gives a similar estimate to M1 ($-0.54\%$, $p = 0.052$) on 49
+observations. The answer to RQ2 is therefore only partly positive: the
+association is a difference between states, and it is not robust to price
+levels.
+
+\subsection{Discussion}\label{subsec:discussion}
+The negative sign agrees with US local-market
+evidence~\cite{acemogluRobotsJobsEvidence} and with more adverse US and
+manufacturing estimates in
+meta-analyses~\cite{jurkatRobotsWagesMetaanalysis2025,guarascioRobotsVsWorkers2025a};
+the intervals that reach zero match their near-zero averages. BP rejects
+homoskedasticity ($p < 0.001$), handled by clustered errors; JB does not reject
+normality ($p = 0.082$).
+
+The results do not show that robots lower pay; they show that states where
+robot-using plants employ a larger share of workers have somewhat lower real
+pay, partly because they are cheaper places to live. One possible
+mechanism---which this study does not test---is selection: robots may be
+adopted more where routine, lower-paid production tasks
+dominate~\cite{autorAutomationLaborShareDisplacing2018,prettnerStagnantWagesFace2023}.
+Separating selection from a wage effect requires the designs discussed in
+Section~\ref{sec:conclusion}.
+
+% =====================================================================
+\section{Limitations and Conclusion}\label{sec:conclusion}
+
+\subsection{Threats to Validity}\label{subsec:validity}
+\emph{Internal validity.} The design is observational, so the estimate is an
+association. Price levels explain part of it (R4), and other stable state
+characteristics---industry mix, union coverage, and workforce education---may
+drive both robot use and pay; they are not controlled for. Employment may
+itself respond to robot adoption, which makes $\ln E$ a potential mediator;
+the estimate with $\ln F$ alone is, however, similar. Reverse causality is also
+possible, since firms in low-wage states face different incentives to
+automate~\cite{acemogluRaceManMachine2018}.
+
+\emph{Construct validity.} Exposure comes from an experimental Census product;
+1.5\% of the cells are withheld and 7.7\% are flagged as unreliable, and the
+measure captures the presence of robots in a plant, not their intensity.
+Average annual pay is a proxy for wages and is affected by hours and
+furloughs, especially in 2020 (R7 excludes this year).
+
+\emph{External validity.} Four years of state-level US manufacturing data may
+not generalize to other periods, sectors, countries, or workers.
+
+\emph{Statistical conclusion validity.} The main $p$-value (0.038) is close to
+the threshold, ten specifications are examined, and with 49 clusters the
+effective sample is closer to 49 than to 192. Small-sample cluster corrections
+beyond the $t_{48}$ reference (e.g., a wild cluster bootstrap) were not
+applied.
+
+\subsection{Conclusion}\label{subsec:conclusion}
+Table~\ref{tab:rq} summarizes the answers. Regarding RQ1, a 1~pp higher share of employees exposed
+to robots is associated with about 0.44\% lower real pay (3.6\% per SD) in the
+main model, which is weak evidence of a negative association. Regarding RQ2,
+the association keeps its sign across specifications but loses significance
+after adjusting for state price levels and disappears within states, which
+suggests that it reflects persistent differences between states rather than
+the short-run effect of new robots. Future work could add pre-determined state
+characteristics such as union coverage and education, extend the panel with
+new ASM releases, and use an instrumental-variable strategy based on robot
+adoption in other countries~\cite{acemogluRobotsJobsEvidence}.
+
+\begin{table}[!t]
+  \caption{Summary of Research Questions}
+  \label{tab:rq}
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}p{0.07\columnwidth}p{0.48\columnwidth}p{0.36\columnwidth}@{}}
+    \toprule
+    RQ & Evidence & Answer \\
+    \midrule
+    RQ1 & M1: $-0.44\%$ per pp ($-3.6\%$ per SD), CI $[-0.86, -0.02]$,
+          $p = 0.038$; M0 $p = 0.052$
+        & Weak evidence of a small negative association \\
+    RQ2 & Negative in 7 of 8 checks; R4 $p = 0.083$; R1 $p = 0.154$;
+          R3 $p = 0.955$
+        & Partly: between states, sensitive to price levels \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section*{Data and Code Availability}
+All data are publicly available from the US Census Bureau, the Bureau of Labor
+Statistics, and the Bureau of Economic
+Analysis~\cite{censusASMRobotics,blsQCEW,blsCPI,beaRPP}. The repository (footnote~1)
+holds the data, code, bootstrap log, and one command that reproduces every
+table and figure of this paper.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
